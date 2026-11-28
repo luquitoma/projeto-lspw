@@ -1,57 +1,33 @@
 <!DOCTYPE html>
-<html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Document</title>
-    </head>
-    <body>
-        <canvas id="meuCanvas"></canvas>
-        <script>
-            const canvas = document.getElementById('meuCanvas');
-            const ctx = canvas.getContext('2d');
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paper Jump Fever</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="game">
+        <canvas id="gameCanvas" aria-label="Área do jogo"></canvas>
 
-            function resizeCanvas() {
-                canvas.width = window.innerWidth;
-                canvas.height = window.innerHeight;
-            }
+        <section id="startScreen" class="start-screen" aria-label="Menu principal">
+            <div class="menu-card">
+                <p class="eyebrow">Uma aventura em papel</p>
+                <h1>Paper Jump Fever</h1>
+                <div class="menu-buttons">
+                    <button id="playButton" type="button">Jogar</button>
+                    <button id="howToPlayButton" type="button">Como Jogar</button>
+                    <button id="optionsButton" type="button">Opções</button>
+                </div>
+                <p id="menuMessage" class="menu-message" aria-live="polite"></p>
+            </div>
+        </section>
 
-            window.addEventListener('resize', resizeCanvas);
-            resizeCanvas();
-
-            const rectX = canvas.width * 0.45;
-            const rectY = canvas.height * 0.3;
-            const rectLargura = canvas.width * 0.1;
-            const rectAltura = canvas.height * 0.075;
-
-            ctx.fillStyle = '#89b4fa';
-            ctx.fillRect(rectX, rectY, rectLargura, rectAltura);
-
-            rectX = canvas.width * 0.45;
-            rectY = canvas.height * 0.8;
-            rectLargura = canvas.width * 0.1;
-            rectAltura = canvas.height * 0.075;
-
-            ctx.fillStyle = '#89b4fa';
-            ctx.fillRect(rectX, rectY, rectLargura, rectAltura);
-
-        </script>
-    </body>
-    <style>
-        body {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-            background-color: lightgray;
-        }
-        canvas {
-            border: 1px solid black;
-            display: block;
-            background-color: white ;
-            width: 100vw;
-            height: 100vh;
-        }
-    </style>
+        <div id="gameHud" class="game-hud" hidden>
+            <span>Setas ou WASD para se mover</span>
+            <button id="backButton" type="button">Voltar ao menu</button>
+        </div>
+    </main>
+    <script src="game.js"></script>
+</body>
 </html>
