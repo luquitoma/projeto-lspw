@@ -1,32 +1,35 @@
 const canvas = document.getElementById("gameCanvas");
 const context = canvas.getContext("2d");
 const startScreen = document.getElementById("startScreen");
+const gameOverScreen = document.getElementById("gameOverScreen");
 const gameHud = document.getElementById("gameHud");
 const menuMessage = document.getElementById("menuMessage");
+const scoreLabel = document.getElementById("score");
+const coinsLabel = document.getElementById("coins");
+const finalScore = document.getElementById("finalScore");
 
 const keys = new Set();
-const player = {
-    x: 0,
-    y: 0,
-    width: 42,
-    height: 58,
-    speed: 280
-};
+const obstacles = [];
+const coins = [];
+const player = { x: 0, y: 0, width: 42, height: 58, speed: 300, velocityY: 0 };
 
+const gravity = 1100;
 let isPlaying = false;
 let lastTime = 0;
+let distance = 0;
+let coinCount = 0;
+let scrollSpeed = 190;
+let obstacleTimer = 0;
+let coinTimer = 0;
+let sceneryOffset = 0;
 
 function resizeCanvas() {
     const pixelRatio = window.devicePixelRatio || 1;
     canvas.width = window.innerWidth * pixelRatio;
     canvas.height = window.innerHeight * pixelRatio;
     context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-
-    if (!isPlaying) {
-        drawLandscape();
-    } else {
-        keepPlayerInsideCanvas();
-    }
+    if (isPlaying) keepPlayerInsideCanvas();
+    else drawLandscape();
 }
 
 function getCanvasSize() {
@@ -47,8 +50,9 @@ function drawLandscape() {
     context.arc(width * 0.78, height * 0.22, Math.min(width, height) * 0.09, 0, Math.PI * 2);
     context.fill();
 
-    drawCloud(width * 0.17, height * 0.2, 1);
-    drawCloud(width * 0.52, height * 0.12, 0.7);
+    const cloudY = (height * 0.2 + sceneryOffset) % (height + 100) - 50;
+    drawCloud(width * 0.17, cloudY, 1);
+    drawCloud(width * 0.52, (cloudY + height * 0.55) % (height + 100) - 50, 0.7);
 
     context.fillStyle = "#6e9b71";
     context.beginPath();
@@ -73,9 +77,6 @@ function drawLandscape() {
     context.lineTo(0, height);
     context.closePath();
     context.fill();
-
-    context.fillStyle = "#d6a86e";
-    context.fillRect(0, height * 0.82, width, height * 0.18);
 }
 
 function drawCloud(x, y, scale) {
@@ -107,15 +108,8 @@ function drawPlayer() {
     context.stroke();
 
     context.fillStyle = "#a55048";
-    context.beginPath();
-    context.moveTo(4, 4);
-    context.lineTo(player.width - 4, 4);
-    context.lineTo(player.width - 4, 18);
-    context.lineTo(4, 18);
-    context.closePath();
-    context.fill();
-    context.stroke();
-
+    context.fillRect(4, 4, player.width - 8, 14);
+    context.strokeRect(4, 4, player.width - 8, 14);
     context.fillStyle = "#38273b";
     context.beginPath();
     context.arc(15, 31, 3, 0, Math.PI * 2);
@@ -124,24 +118,101 @@ function drawPlayer() {
     context.restore();
 }
 
+function drawObjects() {
+    context.lineWidth = 3;
+    obstacles.forEach((item) => {
+        context.fillStyle = "#a55048";
+        context.strokeStyle = "#38273b";
+        context.fillRect(item.x, item.y, item.width, item.height);
+        context.strokeRect(item.x, item.y, item.width, item.height);
+        context.fillStyle = "#e7b66c";
+        context.fillRect(item.x + 8, item.y + 8, item.width - 16, 5);
+    });
+
+    coins.forEach((coin) => {
+        context.fillStyle = "#ffe1a0";
+        context.strokeStyle = "#a55048";
+        context.beginPath();
+        context.arc(coin.x, coin.y, coin.radius, 0, Math.PI * 2);
+        context.fill();
+        context.stroke();
+        context.fillStyle = "#fff8df";
+        context.fillRect(coin.x - 2, coin.y - coin.radius + 5, 4, coin.radius);
+    });
+}
+
 function keepPlayerInsideCanvas() {
-    const { width, height } = getCanvasSize();
+    const { width } = getCanvasSize();
     player.x = Math.max(0, Math.min(player.x, width - player.width));
-    player.y = Math.max(0, Math.min(player.y, height - player.height));
+}
+
+function overlaps(a, b) {
+    return a.x < b.x + b.width && a.x + a.width > b.x &&
+        a.y < b.y + b.height && a.y + a.height > b.y;
+}
+
+function spawnObstacle(width) {
+    const obstacleWidth = 55 + Math.random() * Math.min(45, width * 0.2);
+    obstacles.push({
+        x: 12 + Math.random() * Math.max(0, width - obstacleWidth - 24),
+        y: -50,
+        width: obstacleWidth,
+        height: 34 + Math.random() * 22
+    });
+}
+
+function spawnCoin(width) {
+    coins.push({ x: 20 + Math.random() * Math.max(0, width - 40), y: -20, radius: 11 });
 }
 
 function update(deltaTime) {
+    const { width, height } = getCanvasSize();
     let horizontal = 0;
-    let vertical = 0;
-    if (keys.has("ArrowLeft") || keys.has("a")) horizontal -= 1;
-    if (keys.has("ArrowRight") || keys.has("d")) horizontal += 1;
-    if (keys.has("ArrowUp") || keys.has("w")) vertical -= 1;
-    if (keys.has("ArrowDown") || keys.has("s")) vertical += 1;
+    if (keys.has("ArrowLeft") || keys.has("a")) horizontal--;
+    if (keys.has("ArrowRight") || keys.has("d")) horizontal++;
 
-    const length = Math.hypot(horizontal, vertical) || 1;
-    player.x += (horizontal / length) * player.speed * deltaTime;
-    player.y += (vertical / length) * player.speed * deltaTime;
+    player.x += horizontal * player.speed * deltaTime;
+    player.velocityY += gravity * deltaTime;
+    player.y += player.velocityY * deltaTime;
     keepPlayerInsideCanvas();
+
+    scrollSpeed = Math.min(360, scrollSpeed + deltaTime * 5);
+    distance += scrollSpeed * deltaTime / 10;
+    sceneryOffset = (sceneryOffset + scrollSpeed * deltaTime * 0.2) % (height + 100);
+    obstacleTimer += deltaTime;
+    coinTimer += deltaTime;
+    if (obstacleTimer > 1.15) {
+        spawnObstacle(width);
+        obstacleTimer = 0;
+    }
+    if (coinTimer > 0.7) {
+        spawnCoin(width);
+        coinTimer = 0;
+    }
+
+    obstacles.forEach((item) => { item.y += scrollSpeed * deltaTime; });
+    coins.forEach((coin) => { coin.y += scrollSpeed * deltaTime; });
+    obstacles.splice(0, obstacles.findIndex((item) => item.y > height) + 1);
+    coins.splice(0, coins.findIndex((coin) => coin.y > height) + 1);
+
+    const playerBox = { x: player.x + 4, y: player.y + 4, width: player.width - 8, height: player.height - 8 };
+    if (player.y + player.height > height || obstacles.some((item) => overlaps(playerBox, item))) {
+        endGame();
+        return;
+    }
+
+    for (let i = coins.length - 1; i >= 0; i--) {
+        const coin = coins[i];
+        const nearestX = Math.max(playerBox.x, Math.min(coin.x, playerBox.x + playerBox.width));
+        const nearestY = Math.max(playerBox.y, Math.min(coin.y, playerBox.y + playerBox.height));
+        if (Math.hypot(coin.x - nearestX, coin.y - nearestY) < coin.radius) {
+            coins.splice(i, 1);
+            coinCount++;
+        }
+    }
+
+    scoreLabel.textContent = `Pontos: ${Math.floor(distance) + coinCount * 25}`;
+    coinsLabel.textContent = `Moedas: ${coinCount}`;
 }
 
 function gameLoop(timestamp) {
@@ -150,6 +221,7 @@ function gameLoop(timestamp) {
     if (isPlaying) {
         update(deltaTime);
         drawLandscape();
+        drawObjects();
         drawPlayer();
     }
     requestAnimationFrame(gameLoop);
@@ -158,15 +230,34 @@ function gameLoop(timestamp) {
 function startGame() {
     const { width, height } = getCanvasSize();
     player.x = (width - player.width) / 2;
-    player.y = height * 0.7;
+    player.y = height * 0.58;
+    player.velocityY = -420;
+    distance = 0;
+    coinCount = 0;
+    scrollSpeed = 190;
+    obstacleTimer = 0;
+    coinTimer = 0;
+    obstacles.length = 0;
+    coins.length = 0;
+    scoreLabel.textContent = "Pontos: 0";
+    coinsLabel.textContent = "Moedas: 0";
     isPlaying = true;
     startScreen.hidden = true;
+    gameOverScreen.hidden = true;
     gameHud.hidden = false;
+}
+
+function endGame() {
+    isPlaying = false;
+    gameHud.hidden = true;
+    finalScore.textContent = `Pontuação: ${Math.floor(distance) + coinCount * 25} · Moedas: ${coinCount}`;
+    gameOverScreen.hidden = false;
 }
 
 function returnToMenu() {
     isPlaying = false;
     gameHud.hidden = true;
+    gameOverScreen.hidden = true;
     startScreen.hidden = false;
     menuMessage.textContent = "";
     drawLandscape();
@@ -174,8 +265,10 @@ function returnToMenu() {
 
 document.getElementById("playButton").addEventListener("click", startGame);
 document.getElementById("backButton").addEventListener("click", returnToMenu);
+document.getElementById("restartButton").addEventListener("click", startGame);
+document.getElementById("menuButton").addEventListener("click", returnToMenu);
 document.getElementById("howToPlayButton").addEventListener("click", () => {
-    menuMessage.textContent = "Use as setas ou W, A, S e D para movimentar o personagem.";
+    menuMessage.textContent = "A/D ou ←/→ para mover; W, ↑ ou Espaço para saltar.";
 });
 document.getElementById("optionsButton").addEventListener("click", () => {
     menuMessage.textContent = "Opções estarão disponíveis em breve.";
@@ -183,18 +276,17 @@ document.getElementById("optionsButton").addEventListener("click", () => {
 
 window.addEventListener("keydown", (event) => {
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
-    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(key)) {
-        event.preventDefault();
+    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(key)) event.preventDefault();
+    if (isPlaying && !event.repeat && (["ArrowUp", "w", " "].includes(key) || event.code === "Space")) {
+        player.velocityY = -460;
     }
     keys.add(key);
 });
-
 window.addEventListener("keyup", (event) => {
-    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
-    keys.delete(key);
+    keys.delete(event.key.length === 1 ? event.key.toLowerCase() : event.key);
 });
-
 window.addEventListener("blur", () => keys.clear());
 window.addEventListener("resize", resizeCanvas);
+
 resizeCanvas();
 requestAnimationFrame(gameLoop);

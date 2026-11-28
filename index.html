@@ -24,9 +24,23 @@
         </section>
 
         <div id="gameHud" class="game-hud" hidden>
-            <span>Setas ou WASD para se mover</span>
+            <span>A/D ou ←/→ mover · W/↑/Espaço saltar</span>
+            <span id="score">Pontos: 0</span>
+            <span id="coins">Moedas: 0</span>
             <button id="backButton" type="button">Voltar ao menu</button>
         </div>
+
+        <section id="gameOverScreen" class="start-screen" aria-label="Fim de jogo" hidden>
+            <div class="menu-card">
+                <p class="eyebrow">Fim de jogo</p>
+                <h1>Boa tentativa!</h1>
+                <p id="finalScore" class="menu-message"></p>
+                <div class="menu-buttons">
+                    <button id="restartButton" type="button">Jogar novamente</button>
+                    <button id="menuButton" type="button">Voltar ao menu</button>
+                </div>
+            </div>
+        </section>
     </main>
     <script src="game.js"></script>
 </body>

@@ -111,11 +111,18 @@ button:active {
     left: 50%;
     display: flex;
     align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
     gap: 1rem;
+    max-width: calc(100vw - 2rem);
     padding: 0.55rem 0.8rem;
     color: #fff8df;
     background: rgba(48, 34, 61, 0.8);
     transform: translateX(-50%);
+}
+
+.game-hud span {
+    white-space: nowrap;
 }
 
 .game-hud button {
