@@ -8,7 +8,7 @@
 </head>
 <body>
     <main class="game">
-        <canvas id="gameCanvas" aria-label="Área do jogo"></canvas>
+        <canvas id="meuCanvas" aria-label="Área do jogo"></canvas>
 
         <section id="startScreen" class="start-screen" aria-label="Menu principal">
             <div class="menu-card">
@@ -17,9 +17,20 @@
                 <div class="menu-buttons">
                     <button id="playButton" type="button">Jogar</button>
                     <button id="howToPlayButton" type="button">Como Jogar</button>
-                    <button id="optionsButton" type="button">Opções</button>
+                    <button id="rankingButton" type="button">Ranking</button>
                 </div>
                 <p id="menuMessage" class="menu-message" aria-live="polite"></p>
+            </div>
+        </section>
+
+        <section id="rankingScreen" class="start-screen" aria-label="Ranking dos jogadores" hidden>
+            <div class="menu-card ranking-card">
+                <p class="eyebrow">Melhores partidas</p>
+                <h1>Ranking</h1>
+                <ol id="rankingList" class="ranking-list"></ol>
+                <div class="menu-buttons">
+                    <button id="rankingBackButton" type="button">Voltar ao menu</button>
+                </div>
             </div>
         </section>
 

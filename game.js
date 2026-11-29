@@ -1,5 +1,5 @@
-const canvas = document.getElementById("gameCanvas");
-const context = canvas.getContext("2d");
+const canvas = document.getElementById("meuCanvas");
+const ctx = canvas.getContext("2d");
 const startScreen = document.getElementById("startScreen");
 const gameOverScreen = document.getElementById("gameOverScreen");
 const gameHud = document.getElementById("gameHud");
@@ -7,6 +7,8 @@ const menuMessage = document.getElementById("menuMessage");
 const scoreLabel = document.getElementById("score");
 const coinsLabel = document.getElementById("coins");
 const finalScore = document.getElementById("finalScore");
+const rankingScreen = document.getElementById("rankingScreen");
+const rankingList = document.getElementById("rankingList");
 
 const keys = new Set();
 const platforms = [];
@@ -26,12 +28,13 @@ let platformRow = 0;
 let birdTimer = 0;
 let coinTimer = 0;
 let sceneryOffset = 0;
+const rankingStorageKey = "paperJumpFeverRanking";
 
 function resizeCanvas() {
     const pixelRatio = window.devicePixelRatio || 1;
     canvas.width = window.innerWidth * pixelRatio;
     canvas.height = window.innerHeight * pixelRatio;
-    context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     if (isPlaying) keepPlayerInsideCanvas();
     else drawLandscape();
 }
@@ -42,95 +45,95 @@ function getCanvasSize() {
 
 function drawLandscape() {
     const { width, height } = getCanvasSize();
-    const sky = context.createLinearGradient(0, 0, 0, height);
+    const sky = ctx.createLinearGradient(0, 0, 0, height);
     sky.addColorStop(0, "#83c7cc");
     sky.addColorStop(0.65, "#f2c58d");
     sky.addColorStop(1, "#e29c6d");
-    context.fillStyle = sky;
-    context.fillRect(0, 0, width, height);
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, width, height);
 
-    context.fillStyle = "#ffe1a0";
-    context.beginPath();
-    context.arc(width * 0.78, height * 0.22, Math.min(width, height) * 0.09, 0, Math.PI * 2);
-    context.fill();
+    ctx.fillStyle = "#ffe1a0";
+    ctx.beginPath();
+    ctx.arc(width * 0.78, height * 0.22, Math.min(width, height) * 0.09, 0, Math.PI * 2);
+    ctx.fill();
 
     const cloudY = (height * 0.2 + sceneryOffset) % (height + 100) - 50;
     drawCloud(width * 0.17, cloudY, 1);
     drawCloud(width * 0.52, (cloudY + height * 0.55) % (height + 100) - 50, 0.7);
 
-    context.fillStyle = "#6e9b71";
-    context.beginPath();
-    context.moveTo(0, height * 0.67);
-    context.lineTo(width * 0.2, height * 0.48);
-    context.lineTo(width * 0.38, height * 0.67);
-    context.lineTo(width * 0.6, height * 0.43);
-    context.lineTo(width, height * 0.66);
-    context.lineTo(width, height);
-    context.lineTo(0, height);
-    context.closePath();
-    context.fill();
+    ctx.fillStyle = "#6e9b71";
+    ctx.beginPath();
+    ctx.moveTo(0, height * 0.67);
+    ctx.lineTo(width * 0.2, height * 0.48);
+    ctx.lineTo(width * 0.38, height * 0.67);
+    ctx.lineTo(width * 0.6, height * 0.43);
+    ctx.lineTo(width, height * 0.66);
+    ctx.lineTo(width, height);
+    ctx.lineTo(0, height);
+    ctx.closePath();
+    ctx.fill();
 
-    context.fillStyle = "#4e785f";
-    context.beginPath();
-    context.moveTo(0, height * 0.78);
-    context.lineTo(width * 0.3, height * 0.62);
-    context.lineTo(width * 0.56, height * 0.77);
-    context.lineTo(width * 0.82, height * 0.58);
-    context.lineTo(width, height * 0.73);
-    context.lineTo(width, height);
-    context.lineTo(0, height);
-    context.closePath();
-    context.fill();
+    ctx.fillStyle = "#4e785f";
+    ctx.beginPath();
+    ctx.moveTo(0, height * 0.78);
+    ctx.lineTo(width * 0.3, height * 0.62);
+    ctx.lineTo(width * 0.56, height * 0.77);
+    ctx.lineTo(width * 0.82, height * 0.58);
+    ctx.lineTo(width, height * 0.73);
+    ctx.lineTo(width, height);
+    ctx.lineTo(0, height);
+    ctx.closePath();
+    ctx.fill();
 }
 
 function drawCloud(x, y, scale) {
-    context.save();
-    context.translate(x, y);
-    context.scale(scale, scale);
-    context.fillStyle = "rgba(255, 247, 220, 0.85)";
-    context.beginPath();
-    context.arc(0, 16, 22, 0, Math.PI * 2);
-    context.arc(25, 4, 30, 0, Math.PI * 2);
-    context.arc(57, 16, 20, 0, Math.PI * 2);
-    context.fill();
-    context.restore();
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = "rgba(255, 247, 220, 0.85)";
+    ctx.beginPath();
+    ctx.arc(0, 16, 22, 0, Math.PI * 2);
+    ctx.arc(25, 4, 30, 0, Math.PI * 2);
+    ctx.arc(57, 16, 20, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
 }
 
 function drawPlayer() {
-    context.save();
-    context.translate(player.x, player.y);
-    context.fillStyle = "#fff6d5";
-    context.strokeStyle = "#38273b";
-    context.lineWidth = 3;
-    context.beginPath();
-    context.moveTo(4, 4);
-    context.lineTo(player.width - 4, 4);
-    context.lineTo(player.width - 4, player.height - 4);
-    context.lineTo(4, player.height - 4);
-    context.closePath();
-    context.fill();
-    context.stroke();
+    ctx.save();
+    ctx.translate(player.x, player.y);
+    ctx.fillStyle = "#fff6d5";
+    ctx.strokeStyle = "#38273b";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(4, 4);
+    ctx.lineTo(player.width - 4, 4);
+    ctx.lineTo(player.width - 4, player.height - 4);
+    ctx.lineTo(4, player.height - 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
 
-    context.fillStyle = "#a55048";
-    context.fillRect(4, 4, player.width - 8, 14);
-    context.strokeRect(4, 4, player.width - 8, 14);
-    context.fillStyle = "#38273b";
-    context.beginPath();
-    context.arc(15, 31, 3, 0, Math.PI * 2);
-    context.arc(28, 31, 3, 0, Math.PI * 2);
-    context.fill();
-    context.restore();
+    ctx.fillStyle = "#a55048";
+    ctx.fillRect(4, 4, player.width - 8, 14);
+    ctx.strokeRect(4, 4, player.width - 8, 14);
+    ctx.fillStyle = "#38273b";
+    ctx.beginPath();
+    ctx.arc(15, 31, 3, 0, Math.PI * 2);
+    ctx.arc(28, 31, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
 }
 
 function drawObjects(timestamp) {
-    context.lineWidth = 3;
+    ctx.lineWidth = 3;
     platforms.forEach((platform) => {
-        context.fillStyle = "#6e9b71";
-        context.strokeStyle = "#38273b";
-        context.fillRect(platform.x, platform.y, platform.width, platform.height);
-        context.strokeRect(platform.x, platform.y, platform.width, platform.height);
-        context.fillStyle = "#e7b66c";
-        context.fillRect(platform.x + 4, platform.y + 3, platform.width - 8, 4);
+        ctx.fillStyle = "#6e9b71";
+        ctx.strokeStyle = "#38273b";
+        ctx.fillRect(platform.x, platform.y, platform.width, platform.height);
+        ctx.strokeRect(platform.x, platform.y, platform.width, platform.height);
+        ctx.fillStyle = "#e7b66c";
+        ctx.fillRect(platform.x + 4, platform.y + 3, platform.width - 8, 4);
     });
 
     birds.forEach((bird) => {
@@ -138,58 +141,58 @@ function drawObjects(timestamp) {
     });
 
     coins.forEach((coin) => {
-        context.fillStyle = "#ffe1a0";
-        context.strokeStyle = "#a55048";
-        context.beginPath();
-        context.arc(coin.x, coin.y, coin.radius, 0, Math.PI * 2);
-        context.fill();
-        context.stroke();
-        context.fillStyle = "#fff8df";
-        context.fillRect(coin.x - 2, coin.y - coin.radius + 5, 4, coin.radius);
+        ctx.fillStyle = "#ffe1a0";
+        ctx.strokeStyle = "#a55048";
+        ctx.beginPath();
+        ctx.arc(coin.x, coin.y, coin.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#fff8df";
+        ctx.fillRect(coin.x - 2, coin.y - coin.radius + 5, 4, coin.radius);
     });
 }
 
 function drawBird(bird, timestamp) {
     const flap = Math.sin(timestamp * 0.015) * 0.65;
-    context.save();
-    context.translate(bird.x, bird.y);
-    context.fillStyle = "#38273b";
+    ctx.save();
+    ctx.translate(bird.x, bird.y);
+    ctx.fillStyle = "#38273b";
 
-    context.save();
-    context.translate(-8, 3);
-    context.rotate(flap);
-    context.beginPath();
-    context.moveTo(0, 0);
-    context.lineTo(-18, -13);
-    context.lineTo(-10, 5);
-    context.lineTo(0, 7);
-    context.closePath();
-    context.fill();
-    context.restore();
+    ctx.save();
+    ctx.translate(-8, 3);
+    ctx.rotate(flap);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-18, -13);
+    ctx.lineTo(-10, 5);
+    ctx.lineTo(0, 7);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
 
-    context.save();
-    context.translate(0, 3);
-    context.rotate(-flap);
-    context.beginPath();
-    context.moveTo(0, 0);
-    context.lineTo(14, -13);
-    context.lineTo(10, 5);
-    context.lineTo(0, 7);
-    context.closePath();
-    context.fill();
-    context.restore();
+    ctx.save();
+    ctx.translate(0, 3);
+    ctx.rotate(-flap);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(14, -13);
+    ctx.lineTo(10, 5);
+    ctx.lineTo(0, 7);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
 
-    context.beginPath();
-    context.ellipse(0, 3, 13, 8, 0, 0, Math.PI * 2);
-    context.fill();
-    context.beginPath();
-    context.moveTo(11, 0);
-    context.lineTo(22, 3);
-    context.lineTo(11, 6);
-    context.closePath();
-    context.fillStyle = "#e7b66c";
-    context.fill();
-    context.restore();
+    ctx.beginPath();
+    ctx.ellipse(0, 3, 13, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(11, 0);
+    ctx.lineTo(22, 3);
+    ctx.lineTo(11, 6);
+    ctx.closePath();
+    ctx.fillStyle = "#e7b66c";
+    ctx.fill();
+    ctx.restore();
 }
 
 function keepPlayerInsideCanvas() {
@@ -367,7 +370,7 @@ function update(deltaTime) {
     coinsLabel.textContent = `Moedas: ${coinCount}`;
 }
 
-function gameLoop(timestamp) {
+function loopDeAnimacao(timestamp) {
     const deltaTime = Math.min((timestamp - lastTime) / 1000, 0.05);
     lastTime = timestamp;
     if (isPlaying) {
@@ -376,7 +379,7 @@ function gameLoop(timestamp) {
         drawObjects(timestamp);
         drawPlayer();
     }
-    requestAnimationFrame(gameLoop);
+    requestAnimationFrame(loopDeAnimacao);
 }
 
 function startGame() {
@@ -411,8 +414,69 @@ function startGame() {
 function endGame() {
     isPlaying = false;
     gameHud.hidden = true;
-    finalScore.textContent = `Pontuação: ${Math.floor(distance) + coinCount * 25} · Moedas: ${coinCount}`;
+    const pontuacao = Math.floor(distance) + coinCount * 25;
+    saveRanking(pontuacao, coinCount);
+    finalScore.textContent = `Pontuação: ${pontuacao} · Moedas: ${coinCount}`;
     gameOverScreen.hidden = false;
+}
+
+function saveRanking(pontuacao, moedas) {
+    const ranking = getRanking();
+    ranking.push({
+        player: `Jogador ${ranking.length + 1}`,
+        score: pontuacao,
+        coins: moedas,
+        date: new Date().toLocaleDateString("pt-BR")
+    });
+    ranking.sort((a, b) => b.score - a.score);
+    try {
+        localStorage.setItem(rankingStorageKey, JSON.stringify(ranking.slice(0, 10)));
+    } catch {
+        // O ranking continua disponível nesta sessão quando o armazenamento estiver bloqueado.
+    }
+}
+
+function getRanking() {
+    try {
+        const savedRanking = JSON.parse(localStorage.getItem(rankingStorageKey));
+        return Array.isArray(savedRanking) ? savedRanking : [];
+    } catch {
+        return [];
+    }
+}
+
+function showRanking() {
+    const ranking = getRanking();
+    rankingList.replaceChildren();
+
+    if (ranking.length === 0) {
+        const emptyItem = document.createElement("li");
+        emptyItem.className = "ranking-empty";
+        emptyItem.textContent = "Nenhuma partida registrada ainda.";
+        rankingList.appendChild(emptyItem);
+    } else {
+        ranking.forEach((entry, index) => {
+            const item = document.createElement("li");
+            item.className = "ranking-item";
+            item.innerHTML = `
+                <span class="ranking-position">${index + 1}°</span>
+                <span class="ranking-player">
+                    <strong>${entry.player}</strong>
+                    <small>${entry.date}</small>
+                </span>
+                <span class="ranking-coins">${entry.score} pts · ${entry.coins} moedas</span>
+            `;
+            rankingList.appendChild(item);
+        });
+    }
+
+    startScreen.hidden = true;
+    rankingScreen.hidden = false;
+}
+
+function returnFromRanking() {
+    rankingScreen.hidden = true;
+    startScreen.hidden = false;
 }
 
 function returnToMenu() {
@@ -431,9 +495,8 @@ document.getElementById("menuButton").addEventListener("click", returnToMenu);
 document.getElementById("howToPlayButton").addEventListener("click", () => {
     menuMessage.textContent = "A/D ou ←/→ para mover. Segure W, ↑ ou Espaço para saltar mais alto; solte cedo para um pulinho.";
 });
-document.getElementById("optionsButton").addEventListener("click", () => {
-    menuMessage.textContent = "Opções estarão disponíveis em breve.";
-});
+document.getElementById("rankingButton").addEventListener("click", showRanking);
+document.getElementById("rankingBackButton").addEventListener("click", returnFromRanking);
 
 window.addEventListener("keydown", (event) => {
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
@@ -461,4 +524,4 @@ window.addEventListener("blur", () => {
 window.addEventListener("resize", resizeCanvas);
 
 resizeCanvas();
-requestAnimationFrame(gameLoop);
+requestAnimationFrame(loopDeAnimacao);

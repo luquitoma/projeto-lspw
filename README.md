@@ -1,1 +1,1 @@
-# projeto-lspw
+Lucas Machado de Almeida e Rebeca Rosa Conceição
