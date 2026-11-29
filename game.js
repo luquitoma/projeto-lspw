@@ -7,6 +7,7 @@ const menuMessage = document.getElementById("menuMessage");
 const scoreLabel = document.getElementById("score");
 const coinsLabel = document.getElementById("coins");
 const finalScore = document.getElementById("finalScore");
+const doubleJumpChargesLabel = document.getElementById("doubleJumpCharges");
 const rankingScreen = document.getElementById("rankingScreen");
 const rankingList = document.getElementById("rankingList");
 
@@ -22,6 +23,7 @@ let isPlaying = false;
 let lastTime = 0;
 let distance = 0;
 let coinCount = 0;
+let doubleJumpCharges = 0;
 let scrollSpeed = 75;
 let platformTimer = 0;
 let platformRow = 0;
@@ -363,11 +365,13 @@ function update(deltaTime) {
         if (Math.hypot(coin.x - nearestX, coin.y - nearestY) < coin.radius) {
             coins.splice(i, 1);
             coinCount++;
+            if (coinCount % 10 === 0) doubleJumpCharges++;
         }
     }
 
     scoreLabel.textContent = `Pontos: ${Math.floor(distance) + coinCount * 25}`;
     coinsLabel.textContent = `Moedas: ${coinCount}`;
+    doubleJumpChargesLabel.textContent = `Pulo duplo: ${doubleJumpCharges}`;
 }
 
 function loopDeAnimacao(timestamp) {
@@ -390,6 +394,7 @@ function startGame() {
     player.jumpKey = null;
     distance = 0;
     coinCount = 0;
+    doubleJumpCharges = 0;
     scrollSpeed = 75;
     platformTimer = 0;
     platformRow = 0;
@@ -405,6 +410,7 @@ function startGame() {
     }
     scoreLabel.textContent = "Pontos: 0";
     coinsLabel.textContent = "Moedas: 0";
+    doubleJumpChargesLabel.textContent = "Pulo duplo: 0";
     isPlaying = true;
     startScreen.hidden = true;
     gameOverScreen.hidden = true;
@@ -432,7 +438,7 @@ function saveRanking(pontuacao, moedas) {
     try {
         localStorage.setItem(rankingStorageKey, JSON.stringify(ranking.slice(0, 10)));
     } catch {
-        // O ranking continua disponível nesta sessão quando o armazenamento estiver bloqueado.
+        
     }
 }
 
@@ -493,7 +499,7 @@ document.getElementById("backButton").addEventListener("click", returnToMenu);
 document.getElementById("restartButton").addEventListener("click", startGame);
 document.getElementById("menuButton").addEventListener("click", returnToMenu);
 document.getElementById("howToPlayButton").addEventListener("click", () => {
-    menuMessage.textContent = "A/D ou ←/→ para mover. Segure W, ↑ ou Espaço para saltar mais alto; solte cedo para um pulinho.";
+    menuMessage.textContent = "A/D ou ←/→ para mover. Segure W, ↑ ou Espaço para saltar mais alto; cada 10 moedas concede um pulo duplo.";
 });
 document.getElementById("rankingButton").addEventListener("click", showRanking);
 document.getElementById("rankingBackButton").addEventListener("click", returnFromRanking);
@@ -501,10 +507,17 @@ document.getElementById("rankingBackButton").addEventListener("click", returnFro
 window.addEventListener("keydown", (event) => {
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
     if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(key)) event.preventDefault();
-    if (isPlaying && player.platform && !event.repeat && (["ArrowUp", "w", " "].includes(key) || event.code === "Space")) {
-        player.velocityY = -560;
-        player.platform = null;
-        player.jumpKey = event.code === "Space" ? " " : key;
+    if (isPlaying && !event.repeat && (["ArrowUp", "w", " "].includes(key) || event.code === "Space")) {
+        if (player.platform) {
+            player.velocityY = -560;
+            player.platform = null;
+            player.jumpKey = event.code === "Space" ? " " : key;
+        } else if (doubleJumpCharges > 0) {
+            player.velocityY = -560;
+            doubleJumpCharges--;
+            doubleJumpChargesLabel.textContent = `Pulo duplo: ${doubleJumpCharges}`;
+            player.jumpKey = event.code === "Space" ? " " : key;
+        }
     }
     keys.add(key);
 });
